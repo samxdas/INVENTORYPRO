@@ -1,0 +1,133 @@
+<%- include("templates/header", {titulo:"REGISTRAR MOVIMIENTO 📋"}) %>
+<br>
+
+<div class="card">
+  <div class="card-header bg-success text-white">
+    <h5 class="mb-0">📋 REGISTRAR NUEVO MOVIMIENTO</h5>
+  </div>
+  <div class="card-body">
+    <form action="/registrarMovimiento" method="POST" id="formMovimiento">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="mb-3">
+            <label for="tipo" class="form-label">Tipo de Movimiento *</label>
+            <select class="form-select" id="tipo" name="tipo" required>
+              <option value="">Selecciona el tipo...</option>
+              <option value="Entrada">⬆️ Entrada (Aumentar stock)</option>
+              <option value="Salida">⬇️ Salida (Disminuir stock)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="mb-3">
+            <label for="producto_id" class="form-label">Producto *</label>
+            <select class="form-select" id="producto_id" name="producto_id" required>
+              <option value="">Selecciona un producto...</option>
+              <% productosMongo.filter(p => p.estado === 'Activo').forEach(producto => { %>
+                <option value="<%= producto._id %>" data-stock="<%= producto.stock %>">
+                  <%= producto.codigo %> - <%= producto.nombre %> 
+                  (Stock: <%= producto.stock %> <%= producto.stock <= producto.stockMinimo ? '⚠️' : '' %>)
+                </option>
+              <% }) %>
+            </select>
+            <small class="text-muted" id="stockInfo">Selecciona un producto para ver el stock disponible</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="mb-3">
+            <label for="cantidad" class="form-label">Cantidad *</label>
+            <input type="number" class="form-control" id="cantidad" name="cantidad" min="1" required placeholder="0">
+            <small class="text-danger d-none" id="stockWarning">⚠️ La cantidad supera el stock disponible</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="descripcion" class="form-label">Descripción / Comentarios</label>
+        <textarea class="form-control" id="descripcion" name="descripcion" rows="3" placeholder="Detalles adicionales del movimiento (opcional)"></textarea>
+      </div>
+
+      <div class="alert alert-info">
+        <strong>ℹ️ Nota:</strong> 
+        <ul class="mb-0 mt-2">
+          <li>El stock del producto se actualizará automáticamente</li>
+          <li>Solo se muestran productos ACTIVOS</li>
+          <li>Para salidas, verifica que haya stock suficiente</li>
+        </ul>
+      </div>
+
+      <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+        <a href="/movimientos" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-success" id="btnSubmit">Registrar Movimiento</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Validación en tiempo real
+  const tipoSelect = document.getElementById('tipo');
+  const productoSelect = document.getElementById('producto_id');
+  const cantidadInput = document.getElementById('cantidad');
+  const stockInfo = document.getElementById('stockInfo');
+  const stockWarning = document.getElementById('stockWarning');
+  const btnSubmit = document.getElementById('btnSubmit');
+
+  // Mostrar stock cuando se selecciona un producto
+  productoSelect.addEventListener('change', function() {
+    const selectedOption = this.options[this.selectedIndex];
+    const stock = selectedOption.getAttribute('data-stock');
+    
+    if (stock) {
+      stockInfo.textContent = `Stock disponible: ${stock} unidades`;
+      stockInfo.classList.remove('text-muted');
+      stockInfo.classList.add('text-info');
+      validarStock();
+    } else {
+      stockInfo.textContent = 'Selecciona un producto para ver el stock disponible';
+      stockInfo.classList.add('text-muted');
+      stockInfo.classList.remove('text-info');
+    }
+  });
+
+  // Validar stock en tiempo real
+  function validarStock() {
+    const tipo = tipoSelect.value;
+    const selectedOption = productoSelect.options[productoSelect.selectedIndex];
+    const stock = parseInt(selectedOption.getAttribute('data-stock')) || 0;
+    const cantidad = parseInt(cantidadInput.value) || 0;
+
+    if (tipo === 'Salida' && cantidad > stock) {
+      stockWarning.classList.remove('d-none');
+      btnSubmit.disabled = true;
+      cantidadInput.classList.add('is-invalid');
+    } else {
+      stockWarning.classList.add('d-none');
+      btnSubmit.disabled = false;
+      cantidadInput.classList.remove('is-invalid');
+    }
+  }
+
+  tipoSelect.addEventListener('change', validarStock);
+  cantidadInput.addEventListener('input', validarStock);
+
+  // Validación antes de enviar
+  document.getElementById('formMovimiento').addEventListener('submit', function(e) {
+    const tipo = tipoSelect.value;
+    const selectedOption = productoSelect.options[productoSelect.selectedIndex];
+    const stock = parseInt(selectedOption.getAttribute('data-stock')) || 0;
+    const cantidad = parseInt(cantidadInput.value) || 0;
+
+    if (tipo === 'Salida' && cantidad > stock) {
+      e.preventDefault();
+      alert('⚠️ Error: La cantidad de salida no puede ser mayor al stock disponible (' + stock + ' unidades)');
+      return false;
+    }
+  });
+</script>
+
+<%- include("templates/footer") %>

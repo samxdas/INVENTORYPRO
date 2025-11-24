@@ -1,0 +1,131 @@
+<%- include("templates/header", {titulo:"DASHBOARD 📦"}) %>
+<br>
+
+<!-- Alertas de bienvenida -->
+<% if (req.session.usuario) { %>
+<div class="alert alert-success alert-dismissible fade show" role="alert">
+  <strong>¡Bienvenido <%= req.session.usuario.nombre %>! 👋</strong> 
+  <% if (req.session.usuario.rol === 'admin') { %>
+    Tienes permisos de <strong>Administrador</strong>
+  <% } else { %>
+    Rol: <strong>Usuario</strong>
+  <% } %>
+  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+<% } %>
+
+<!-- Tarjetas de estadísticas -->
+<div class="row mb-4">
+  <div class="col-md-4">
+    <div class="card text-white bg-primary mb-3">
+      <div class="card-body">
+        <h5 class="card-title">📦 Total de Productos</h5>
+        <h2 class="card-text"><%= productosMongo.length %></h2>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-4">
+    <div class="card text-white bg-warning mb-3">
+      <div class="card-body">
+        <h5 class="card-title">⚠️ Stock Bajo</h5>
+        <h2 class="card-text"><%= productosStockBajo.length %></h2>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-4">
+    <div class="card text-white bg-success mb-3">
+      <div class="card-body">
+        <h5 class="card-title">✅ Productos Activos</h5>
+        <h2 class="card-text"><%= productosMongo.filter(p => p.estado === 'Activo').length %></h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Botón para agregar producto (solo admin) -->
+<% if (req.session.usuario && req.session.usuario.rol === 'admin') { %>
+    <div class="mb-3">
+        <a href="/nuevoProducto" class="btn btn-primary">+ Agregar Producto</a>
+        <a href="/nuevoMovimiento" class="btn btn-success">📋 Registrar Movimiento</a>
+    </div>
+<% } %>
+
+<!-- Productos con Stock Bajo -->
+<% if (productosStockBajo.length > 0) { %>
+<div class="card mb-4">
+  <div class="card-header bg-warning text-white">
+    <h5 class="mb-0">⚠️ PRODUCTOS CON STOCK BAJO</h5>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Producto</th>
+            <th>Stock Actual</th>
+            <th>Stock Mínimo</th>
+            <th>Categoría</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% productosStockBajo.forEach(producto => { %>
+          <tr>
+            <td><strong><%= producto.codigo %></strong></td>
+            <td><%= producto.nombre %></td>
+            <td><span class="badge bg-danger"><%= producto.stock %></span></td>
+            <td><%= producto.stockMinimo %></td>
+            <td><%= producto.categoria %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<!-- Últimos Movimientos -->
+<div class="card mb-4">
+  <div class="card-header bg-info text-white">
+    <h5 class="mb-0">📋 ÚLTIMOS MOVIMIENTOS</h5>
+  </div>
+  <div class="card-body">
+    <% if (movimientosRecientes && movimientosRecientes.length > 0) { %>
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Producto</th>
+            <th>Cantidad</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% movimientosRecientes.forEach(mov => { %>
+          <tr>
+            <td><%= new Date(mov.fecha).toLocaleDateString('es-MX') %></td>
+            <td>
+              <% if (mov.tipo === 'Entrada') { %>
+                <span class="badge bg-success">Entrada</span>
+              <% } else { %>
+                <span class="badge bg-danger">Salida</span>
+              <% } %>
+            </td>
+            <td><%= mov.nombreProducto %></td>
+            <td><%= mov.cantidad %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } else { %>
+    <p class="text-muted">No hay movimientos registrados aún.</p>
+    <% } %>
+  </div>
+</div>
+
+<%- include("templates/footer") %>

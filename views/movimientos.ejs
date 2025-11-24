@@ -1,0 +1,65 @@
+<%- include("templates/header", {titulo:"MOVIMIENTOS 📋"}) %>
+<br>
+
+<div class="mb-3">
+  <a href="/nuevoMovimiento" class="btn btn-success">+ Registrar Movimiento</a>
+  <% if (movimientosMongo.length > 0) { %>
+    <a href="/limpiarHistorial" class="btn btn-danger" onclick="return confirm('¿Estás seguro de limpiar todo el historial de movimientos?')">🗑️ Limpiar Historial</a>
+  <% } %>
+</div>
+
+<div class="card">
+  <div class="card-header bg-info text-white">
+    <h5 class="mb-0">📋 HISTORIAL DE MOVIMIENTOS</h5>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-striped table-hover">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Stock Anterior</th>
+            <th>Stock Nuevo</th>
+            <th>Descripción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (movimientosMongo.length > 0) { %>
+            <% movimientosMongo.forEach(mov => { %>
+            <tr>
+              <td><%= new Date(mov.fecha).toLocaleDateString('es-MX') %><br><small><%= new Date(mov.fecha).toLocaleTimeString('es-MX') %></small></td>
+              <td>
+                <% if (mov.tipo === 'Entrada') { %>
+                  <span class="badge bg-success">⬆️ Entrada</span>
+                <% } else { %>
+                  <span class="badge bg-danger">⬇️ Salida</span>
+                <% } %>
+              </td>
+              <td><strong><%= mov.nombreProducto %></strong></td>
+              <td><strong><%= mov.cantidad %></strong></td>
+              <td><%= mov.stockAnterior %></td>
+              <td>
+                <% if (mov.stockNuevo <= 5) { %>
+                  <span class="badge bg-danger"><%= mov.stockNuevo %></span>
+                <% } else { %>
+                  <span class="badge bg-success"><%= mov.stockNuevo %></span>
+                <% } %>
+              </td>
+              <td><%= mov.descripcion || '-' %></td>
+            </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="7" class="text-center text-muted">No hay movimientos registrados aún</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include("templates/footer") %>

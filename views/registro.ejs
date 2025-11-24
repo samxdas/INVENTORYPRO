@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro | InventoryPro</title>
+    <link rel="stylesheet" href="/css/login.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="login-container">
+        <!-- Lado Izquierdo: Branding -->
+        <div class="login-branding">
+            <div class="branding-content">
+                <div class="logo-grande">
+                    <i data-lucide="package" class="logo-icon-grande"></i>
+                    <h1>InventoryPro</h1>
+                </div>
+                <p class="tagline">Sistema Web de Control de Inventarios</p>
+                
+                <div class="features-list">
+                    <div class="feature-item">
+                        <i data-lucide="check-circle"></i>
+                        <span>Dashboard en tiempo real</span>
+                    </div>
+                    <div class="feature-item">
+                        <i data-lucide="check-circle"></i>
+                        <span>Control total de inventario</span>
+                    </div>
+                    <div class="feature-item">
+                        <i data-lucide="check-circle"></i>
+                        <span>Reportes personalizables</span>
+                    </div>
+                    <div class="feature-item">
+                        <i data-lucide="check-circle"></i>
+                        <span>Alertas inteligentes</span>
+                    </div>
+                </div>
+
+                <div class="branding-footer">
+                    <p>Desarrollado por <strong>Axosoft Mind</strong></p>
+                    <p class="small-text">Universidad Tecnológica de San Juan del Río</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lado Derecho: Formulario -->
+        <div class="login-form-container">
+            <div class="form-wrapper">
+                <div class="form-header">
+                    <h2>Crear Cuenta</h2>
+                    <p>Regístrate para acceder al sistema de inventarios</p>
+                </div>
+
+                <!-- Mensajes de error -->
+                <% if (error) { %>
+                    <div class="alert alert-error">
+                        <i data-lucide="alert-circle"></i>
+                        <span><%= error %></span>
+                    </div>
+                <% } %>
+
+                <!-- Formulario de Registro -->
+                <form action="/registro" method="POST" class="login-form">
+                    <div class="form-group">
+                        <label for="nombre">
+                            <i data-lucide="user"></i>
+                            Nombre Completo
+                        </label>
+                        <input 
+                            type="text" 
+                            id="nombre" 
+                            name="nombre" 
+                            placeholder="Tu nombre completo"
+                            required
+                            autocomplete="name"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="usuario">
+                            <i data-lucide="at-sign"></i>
+                            Usuario
+                        </label>
+                        <input 
+                            type="text" 
+                            id="usuario" 
+                            name="usuario" 
+                            placeholder="Elige un nombre de usuario"
+                            required
+                            autocomplete="username"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">
+                            <i data-lucide="lock"></i>
+                            Contraseña
+                        </label>
+                        <div class="password-input">
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password" 
+                                placeholder="Mínimo 6 caracteres"
+                                required
+                                autocomplete="new-password"
+                                minlength="6"
+                            >
+                            <button type="button" class="toggle-password" id="togglePassword">
+                                <i data-lucide="eye" id="eyeIcon"></i>
+                                <i data-lucide="eye-off" id="eyeOffIcon" style="display: none;"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i data-lucide="user-plus"></i>
+                        Crear Cuenta
+                    </button>
+                </form>
+
+                <div class="form-footer">
+                    <p>¿Ya tienes cuenta? <a href="/login">Inicia sesión aquí</a></p>
+                    <a href="/quienes-somos" class="back-home">
+                        <i data-lucide="arrow-left"></i>
+                        Conocer al equipo
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/login.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

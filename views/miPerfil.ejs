@@ -1,0 +1,83 @@
+<%- include("templates/header", {titulo:"MI PERFIL "}) %>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <% if (usuario.foto) { %>
+                    <img src="/uploads/<%= usuario.foto %>" class="img-fluid rounded-circle mb-3" style="width: 200px; height: 200px; object-fit: cover;" alt="Foto de perfil">
+                <% } else { %>
+                    <div class="bg-secondary text-white rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 200px; height: 200px; font-size: 80px;">
+                        <%= usuario.nombre.charAt(0).toUpperCase() %>
+                    </div>
+                <% } %>
+                
+                <h3><%= usuario.nombre %></h3>
+                <p class="text-muted">@<%= usuario.usuario %></p>
+                <span class="badge bg-<%= usuario.rol === 'admin' ? 'danger' : 'primary' %>">
+                    <%= usuario.rol === 'admin' ? ' Administrador' : ' Usuario Normal' %>
+                </span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>Información del Perfil</h4>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <tr>
+                        <th>Nombre:</th>
+                        <td><%= usuario.nombre %></td>
+                    </tr>
+                    <tr>
+                        <th>Usuario:</th>
+                        <td><%= usuario.usuario %></td>
+                    </tr>
+                    <tr>
+                        <th>Rol:</th>
+                        <td><%= usuario.rol %></td>
+                    </tr>
+                </table>
+                
+                <div class="mt-4">
+                    <a href="/editarPerfil" class="btn btn-primary">
+                         Editar Perfil
+                    </a>
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalEliminar">
+                         Eliminar Cuenta
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmación para eliminar cuenta -->
+<div class="modal fade" id="modalEliminar" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Eliminar Cuenta</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>¿Estás seguro de que deseas eliminar tu cuenta?</strong></p>
+                <p>Esta acción:</p>
+                <ul>
+                    <li>Borrará toda tu información</li>
+                    <li>Eliminará tu foto de perfil</li>
+                    <li>NO se puede deshacer</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <a href="/eliminarCuenta" class="btn btn-danger">Sí, eliminar mi cuenta</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include("templates/footer") %>

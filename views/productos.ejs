@@ -1,0 +1,83 @@
+<%- include("templates/header", {titulo:"PRODUCTOS 📦"}) %>
+<br>
+
+<!-- Solo administradores ven el botón de agregar -->
+<% if (req.session.usuario && req.session.usuario.rol === 'admin') { %>
+    <a href="/nuevoProducto" class="btn btn-primary mb-3">+ Agregar Producto</a>
+<% } %>
+
+<!-- Tabla de Productos -->
+<div class="card">
+  <div class="card-header bg-primary text-white">
+    <h5 class="mb-0">📦 LISTADO DE PRODUCTOS</h5>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-striped table-hover">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Categoría</th>
+            <th>Stock</th>
+            <th>Precio Compra</th>
+            <th>Precio Venta</th>
+            <th>Ubicación</th>
+            <th>Estado</th>
+            <% if (req.session.usuario.rol === 'admin') { %>
+            <th>Acciones</th>
+            <% } %>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (productosMongo.length > 0) { %>
+            <% productosMongo.forEach(producto => { %>
+            <tr>
+              <td><strong><%= producto.codigo %></strong></td>
+              <td><%= producto.nombre %></td>
+              <td><%= producto.descripcion || 'Sin descripción' %></td>
+              <td><%= producto.categoria %></td>
+              <td>
+                <% if (producto.stock <= producto.stockMinimo) { %>
+                  <span class="badge bg-danger"><%= producto.stock %></span>
+                <% } else { %>
+                  <span class="badge bg-success"><%= producto.stock %></span>
+                <% } %>
+              </td>
+              <td>$<%= producto.precioCompra.toFixed(2) %></td>
+              <td>$<%= producto.precioVenta.toFixed(2) %></td>
+              <td><%= producto.ubicacion %></td>
+              <td>
+                <% if (producto.estado === 'Activo') { %>
+                  <span class="badge bg-success">Activo</span>
+                <% } else { %>
+                  <span class="badge bg-secondary">Inactivo</span>
+                <% } %>
+              </td>
+              <% if (req.session.usuario.rol === 'admin') { %>
+              <td>
+                <a href="/editarProducto/<%= producto._id %>" class="btn btn-sm btn-warning">Editar</a>
+                <a href="/borrarProducto/<%= producto._id %>" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar este producto?')">Borrar</a>
+              </td>
+              <% } %>
+            </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="10" class="text-center text-muted">
+                <% if (typeof termino !== 'undefined' && termino) { %>
+                  No se encontraron productos con el término "<%= termino %>"
+                <% } else { %>
+                  No hay productos registrados
+                <% } %>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include("templates/footer") %>
